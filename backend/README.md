@@ -56,3 +56,8 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+ep-tiny-snow-bnuv3x44 
+
+postgresql://neondb_owner:npg_eV2yYEQ7mTNf@ep-tiny-snow-bnuv3x44-pooler.c-10.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
