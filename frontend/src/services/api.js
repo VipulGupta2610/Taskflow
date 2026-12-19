@@ -1,12 +1,29 @@
-
 import axios from "axios";
 
-export const BACKEND_ORIGIN =
-  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+function resolveBackendOrigin() {
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (envUrl && typeof envUrl === "string" && envUrl.trim() !== "") {
+    return envUrl.trim().replace(/\/+$/, "");
+  }
+
+  if (typeof window !== "undefined") {
+    const { hostname } = window.location;
+    if (hostname.endsWith(".onrender.com")) {
+      return "https://taskflow-backend-1usn.onrender.com";
+    }
+    if (hostname === "127.0.0.1") {
+      return "http://127.0.0.1:8000";
+    }
+  }
+
+  return "http://localhost:8000";
+}
+
+export const BACKEND_ORIGIN = resolveBackendOrigin();
 
 const API = axios.create({
-  baseURL: `${BACKEND_ORIGIN.replace(/\/$/, "")}/api`,
-  timeout: 10000,
+  baseURL: `${BACKEND_ORIGIN}/api`,
+  timeout: 45000,
   withCredentials: true,
   withXSRFToken: true,
   headers: {
@@ -16,7 +33,8 @@ const API = axios.create({
 });
 
 export async function initCsrfCookie() {
-  await axios.get(`${BACKEND_ORIGIN.replace(/\/$/, "")}/sanctum/csrf-cookie`, {
+  await axios.get(`${BACKEND_ORIGIN}/sanctum/csrf-cookie`, {
+    timeout: 45000,
     withCredentials: true,
     withXSRFToken: true,
     headers: {
@@ -41,7 +59,6 @@ API.interceptors.response.use(
     if (status === 401 && !isAuthCheck && unauthorizedHandler) {
       unauthorizedHandler();
     }
-
     return Promise.reject(error);
   }
 );

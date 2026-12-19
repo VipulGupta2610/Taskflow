@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Str;
 
+$isCrossSiteHttps = (bool) env('RENDER', false) || str_starts_with((string) env('APP_URL', ''), 'https://');
+
 return [
 
     /*
@@ -169,7 +171,7 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => env('SESSION_SECURE_COOKIE', $isCrossSiteHttps),
 
     /*
     |--------------------------------------------------------------------------
@@ -199,7 +201,7 @@ return [
     |
     */
 
-    'same_site' => env('SESSION_SAME_SITE', 'lax'),
+    'same_site' => env('SESSION_SAME_SITE', $isCrossSiteHttps ? 'none' : 'lax'),
 
     /*
     |--------------------------------------------------------------------------
