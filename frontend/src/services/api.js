@@ -1,12 +1,11 @@
+
 import axios from "axios";
 
 export const BACKEND_ORIGIN =
-  typeof window !== "undefined" && window.location.hostname === "127.0.0.1"
-    ? "http://127.0.0.1:8000"
-    : "http://localhost:8000";
+  import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 
 const API = axios.create({
-  baseURL: `${BACKEND_ORIGIN}/api`,
+  baseURL: `${BACKEND_ORIGIN.replace(/\/$/, "")}/api`,
   timeout: 10000,
   withCredentials: true,
   withXSRFToken: true,
@@ -17,7 +16,7 @@ const API = axios.create({
 });
 
 export async function initCsrfCookie() {
-  await axios.get(`${BACKEND_ORIGIN}/sanctum/csrf-cookie`, {
+  await axios.get(`${BACKEND_ORIGIN.replace(/\/$/, "")}/sanctum/csrf-cookie`, {
     withCredentials: true,
     withXSRFToken: true,
     headers: {
@@ -42,6 +41,7 @@ API.interceptors.response.use(
     if (status === 401 && !isAuthCheck && unauthorizedHandler) {
       unauthorizedHandler();
     }
+
     return Promise.reject(error);
   }
 );
